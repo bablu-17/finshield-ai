@@ -10,6 +10,10 @@ function resolveBackendBase(): string {
   if (raw.includes(".onrender.com") && !raw.includes(":")) {
     return `https://${raw}`.replace(/\/+$/, "");
   }
+  // Render `fromService.property: host` provides the bare service slug (e.g. `finshield-api-p9lj`)
+  if (!raw.includes(".") && !raw.includes(":") && raw !== "localhost" && raw !== "backend") {
+    return `https://${raw}.onrender.com`;
+  }
   return `http://${raw}`.replace(/\/+$/, "");
 }
 
