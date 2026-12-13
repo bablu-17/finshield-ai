@@ -1,0 +1,99 @@
+/* FinShield AI — Custom Consumer Fintech Theme & Rich Aurora Background */
+
+:root {
+  --fin-bg-base: #eef2ff;
+  --fin-indigo: #4f46e5;
+  --fin-teal: #0d9488;
+  --fin-sky: #0284c7;
+  --fin-amber: #f59e0b;
+  --fin-surface: rgba(255, 255, 255, 0.92);
+  --fin-surface-strong: rgba(255, 255, 255, 0.98);
+  --fin-border: rgba(99, 102, 241, 0.16);
+  --fin-shadow: 0 18px 42px -16px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(79, 70, 229, 0.08);
+}
+
+.finshield-bg {
+  min-height: 100vh;
+  background-color: var(--fin-bg-base);
+  background-image:
+    radial-gradient(at 8% 12%, rgba(79, 70, 229, 0.24) 0px, transparent 48%),
+    radial-gradient(at 92% 14%, rgba(13, 148, 136, 0.22) 0px, transparent 46%),
+    radial-gradient(at 84% 88%, rgba(14, 165, 233, 0.22) 0px, transparent 50%),
+    radial-gradient(at 15% 88%, rgba(168, 85, 247, 0.14) 0px, transparent 45%),
+    linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #ecfdf5 100%);
+  background-attachment: fixed;
+}
+
+.finshield-header {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(238, 242, 255, 0.92) 50%,
+    rgba(236, 253, 245, 0.92) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.16);
+}
+
+.finshield-logo-badge {
+  background: linear-gradient(135deg, #4f46e5 0%, #0284c7 52%, #0d9488 100%);
+  box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.5);
+}
+
+.finshield-login-showcase {
+  background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 48%, #0f766e 100%);
+  box-shadow: 0 24px 50px -16px rgba(15, 23, 42, 0.45);
+}
+
+.finshield-hero-card {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--fin-shadow);
+}
+
+.finshield-card {
+  background: var(--fin-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--fin-border);
+  box-shadow: var(--fin-shadow);
+}
+
+.finshield-tab-active {
+  background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #0f766e 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -4px rgba(49, 46, 129, 0.45);
+}
+
+.finshield-primary-btn {
+  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 52%, #0d9488 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.48);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.finshield-primary-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.finshield-primary-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.finshield-scroll::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+.finshield-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.finshield-scroll::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.25);
+  border-radius: 9999px;
+}

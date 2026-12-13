@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: finshield-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: WHISPER_MODEL_SIZE
+        value: "tiny"
+
+  - type: web
+    name: finshield-web
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: BACKEND_INTERNAL_URL
+        fromService:
+          type: web
+          name: finshield-api
+          property: hostport

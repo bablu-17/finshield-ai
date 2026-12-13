@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8010:8000"
+    environment:
+      - PORT=8000
+      - WHISPER_MODEL_SIZE=base
+    volumes:
+      - finshield_data:/app/data
+      - finshield_artifacts:/app/artifacts
+      - finshield_mlruns:/app/mlruns
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - BACKEND_INTERNAL_URL=http://backend:8000
+    depends_on:
+      - backend
+
+volumes:
+  finshield_data:
+  finshield_artifacts:
+  finshield_mlruns:
