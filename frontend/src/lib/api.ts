@@ -227,7 +227,7 @@ export const deleteSavedReport = (id: number) =>
 
 export const requestOtp = (
   contact: string,
-  channel: "auto" | "email" | "ntfy" | "instant" = "auto",
+  channel: "auto" | "sms" | "email" | "ntfy" | "instant" = "auto",
   ntfy_topic = "",
   mode: "auto" | "login" | "signup" = "auto"
 ) =>

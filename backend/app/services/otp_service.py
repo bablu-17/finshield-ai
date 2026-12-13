@@ -1,4 +1,4 @@
-"""Multi-channel OTP generation, hashing, delivery (SMTP / Ethereal / ntfy.sh / Instant), and session auth."""
+"""Multi-channel OTP generation, hashing, delivery (SMS / SMTP / ntfy.sh / Instant fallback), and session auth."""
 
 from __future__ import annotations
 
@@ -32,11 +32,75 @@ def normalize_contact(raw: str) -> str:
     digits = re.sub(r"[^\d+]", "", cleaned)
     if len(digits) == 10 and digits.isdigit():
         return f"+91{digits}"
+    if len(digits) == 12 and digits.startswith("91") and digits.isdigit():
+        return f"+{digits}"
     return digits or cleaned.lower()
 
 
 def _hash_otp(salt: str, otp: str) -> str:
     return hashlib.sha256(f"{salt}:{otp}".encode("utf-8")).hexdigest()
+
+
+def _send_via_sms_gateway(phone_e164: str, otp: str) -> tuple[str | None, str | None]:
+    """Attempt real SMS delivery via Twilio, 2Factor.in, or Fast2SMS if env vars are configured."""
+    # 1. Twilio Programmable SMS
+    tw_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+    tw_token = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+    tw_from = os.environ.get("TWILIO_FROM_NUMBER", "").strip()
+    if tw_sid and tw_token and tw_from:
+        try:
+            with httpx.Client(timeout=10.0) as client:
+                res = client.post(
+                    f"https://api.twilio.com/2010-04-01/Accounts/{tw_sid}/Messages.json",
+                    auth=(tw_sid, tw_token),
+                    data={
+                        "To": phone_e164,
+                        "From": tw_from,
+                        "Body": f"Your FinShield AI OTP is {otp}. Valid for 5 minutes. Do not share it.",
+                    },
+                )
+                if 200 <= res.status_code < 300:
+                    return "sms_twilio", f"6-digit OTP sent via SMS to {phone_e164}."
+        except Exception:
+            pass
+
+    # 2. 2Factor.in (India OTP SMS API)
+    twofactor_key = os.environ.get("TWOFACTOR_API_KEY", "").strip()
+    if twofactor_key:
+        digits_only = re.sub(r"\D", "", phone_e164)
+        local10 = digits_only[-10:] if len(digits_only) >= 10 else digits_only
+        try:
+            with httpx.Client(timeout=10.0) as client:
+                res = client.get(
+                    f"https://2factor.in/API/V1/{twofactor_key}/SMS/{local10}/{otp}"
+                )
+                if 200 <= res.status_code < 300 and '"Status":"Success"' in res.text:
+                    return "sms_2factor", f"6-digit OTP sent via SMS to {phone_e164}."
+        except Exception:
+            pass
+
+    # 3. Fast2SMS (India OTP SMS API)
+    fast2sms_key = os.environ.get("FAST2SMS_API_KEY", "").strip()
+    if fast2sms_key:
+        digits_only = re.sub(r"\D", "", phone_e164)
+        local10 = digits_only[-10:] if len(digits_only) >= 10 else digits_only
+        try:
+            with httpx.Client(timeout=10.0) as client:
+                res = client.post(
+                    "https://www.fast2sms.com/dev/bulkV2",
+                    headers={"authorization": fast2sms_key},
+                    json={
+                        "route": "otp",
+                        "variables_values": otp,
+                        "numbers": local10,
+                    },
+                )
+                if 200 <= res.status_code < 300:
+                    return "sms_fast2sms", f"6-digit OTP sent via SMS to {phone_e164}."
+        except Exception:
+            pass
+
+    return None, None
 
 
 def _send_via_configured_smtp(to_email: str, otp: str) -> bool:
@@ -94,7 +158,6 @@ def _send_via_ethereal(to_email: str, otp: str) -> str | None:
             server.login(acc["user"], acc["pass"])
             server.send_message(msg)
 
-        # Ethereal web inbox login URL
         return f"https://ethereal.email/messages (user: {acc['user']})"
     except Exception:
         return None
@@ -144,7 +207,7 @@ def request_login_otp(
 
     chosen_channel = channel
     if chosen_channel == "auto":
-        chosen_channel = "email" if "@" in contact else "ntfy"
+        chosen_channel = "email" if "@" in contact else "sms"
 
     delivery_channel = "instant_inbox"
     message = "OTP generated and delivered to the Instant OTP Box below."
@@ -152,7 +215,19 @@ def request_login_otp(
     email_preview: str | None = None
     instant_otp: str | None = otp
 
-    if chosen_channel == "email" and "@" in contact:
+    if chosen_channel == "sms" and "@" not in contact:
+        sms_ch, sms_msg = _send_via_sms_gateway(contact, otp)
+        if sms_ch and sms_msg:
+            delivery_channel = sms_ch
+            message = sms_msg
+            instant_otp = None  # Delivered ONLY to mobile SMS
+        else:
+            delivery_channel = "instant_inbox"
+            message = (
+                "No SMS provider key configured on server (add TWILIO_*, TWOFACTOR_API_KEY, or FAST2SMS_API_KEY in Render). "
+                "Using Instant OTP fallback below:"
+            )
+    elif chosen_channel == "email" and "@" in contact:
         if _send_via_configured_smtp(contact, otp):
             delivery_channel = "email_smtp"
             message = f"Real OTP email sent to {contact} via SMTP."
@@ -162,20 +237,22 @@ def request_login_otp(
             if ethereal_info:
                 delivery_channel = "ethereal_email"
                 email_preview = ethereal_info
-                message = f"Real SMTP test email dispatched for {contact}. View inbox or use OTP below."
+                message = f"Real SMTP test email dispatched for {contact}. Open inbox link to read your OTP."
+                instant_otp = None
             else:
                 delivery_channel = "instant_inbox"
-                message = "SMTP offline — OTP delivered instantly in the secure demo inbox below."
+                message = "SMTP offline — OTP delivered in the Instant OTP Box below."
     elif chosen_channel == "ntfy":
         topic = ntfy_topic.strip() or f"finshield-{hashlib.sha1(contact.encode()).hexdigest()[:8]}"
         sent_url = _send_via_ntfy(topic, otp, contact)
         if sent_url:
             delivery_channel = "ntfy_push"
             ntfy_url = sent_url
-            message = f"Push notification sent to ntfy topic! Open {sent_url} on your phone to see the OTP."
+            message = f"OTP pushed ONLY to your ntfy mobile channel ({sent_url})."
+            instant_otp = None  # Delivered ONLY to phone push
         else:
             delivery_channel = "instant_inbox"
-            message = "Push network unreachable — OTP delivered instantly in the secure inbox below."
+            message = "Push network unreachable — OTP delivered in the Instant OTP Box below."
 
     store_otp_code(contact, otp_hash, salt, delivery_channel, expires_at)
 

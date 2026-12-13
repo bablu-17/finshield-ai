@@ -300,7 +300,7 @@ class BackendHistoryResponse(BaseModel):
 
 class OtpRequestSchema(BaseModel):
     contact: str = Field(..., min_length=4, max_length=160)
-    channel: Literal["auto", "email", "ntfy", "instant"] = "auto"
+    channel: Literal["auto", "sms", "email", "ntfy", "instant"] = "auto"
     ntfy_topic: str = ""
     mode: Literal["auto", "login", "signup"] = "auto"
 

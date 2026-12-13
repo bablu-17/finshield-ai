@@ -24,7 +24,7 @@ export function LoginView({
   const [authMode, setAuthMode] = useState<"signup" | "login">("signup");
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
-  const [channel, setChannel] = useState<"instant" | "ntfy" | "email">("instant");
+  const [channel, setChannel] = useState<"auto" | "sms" | "ntfy" | "email" | "instant">("auto");
   const [showDeliveryOptions, setShowDeliveryOptions] = useState(false);
   const [ntfyTopic, setNtfyTopic] = useState("finshield-otp-demo");
   const [otpInfo, setOtpInfo] = useState<OtpRequestResponse | null>(null);
@@ -174,11 +174,15 @@ export function LoginView({
                   <span>
                     OTP Delivery:{" "}
                     <strong className="text-slate-700">
-                      {channel === "instant"
-                        ? "Quick OTP"
+                      {channel === "auto"
+                        ? "Auto (Mobile SMS / Email)"
+                        : channel === "sms"
+                        ? "Mobile SMS"
                         : channel === "ntfy"
                         ? "Phone Push"
-                        : "Email"}
+                        : channel === "email"
+                        ? "Email"
+                        : "Quick OTP"}
                     </strong>
                   </span>
                   <ChevronDown
@@ -190,22 +194,22 @@ export function LoginView({
 
                 {showDeliveryOptions && (
                   <div className="mt-2 space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3">
-                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                       <button
                         type="button"
-                        onClick={() => setChannel("instant")}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
-                          channel === "instant"
+                        onClick={() => setChannel("sms")}
+                        className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-semibold transition ${
+                          channel === "sms" || channel === "auto"
                             ? "border-indigo-500 bg-white text-indigo-700 shadow-xs"
                             : "border-transparent text-slate-600 hover:bg-white/70"
                         }`}
                       >
-                        <KeyRound className="h-3.5 w-3.5" /> Quick OTP
+                        <KeyRound className="h-3.5 w-3.5" /> Mobile SMS
                       </button>
                       <button
                         type="button"
                         onClick={() => setChannel("ntfy")}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                        className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-semibold transition ${
                           channel === "ntfy"
                             ? "border-indigo-500 bg-white text-indigo-700 shadow-xs"
                             : "border-transparent text-slate-600 hover:bg-white/70"
@@ -216,13 +220,24 @@ export function LoginView({
                       <button
                         type="button"
                         onClick={() => setChannel("email")}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                        className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-semibold transition ${
                           channel === "email"
                             ? "border-indigo-500 bg-white text-indigo-700 shadow-xs"
                             : "border-transparent text-slate-600 hover:bg-white/70"
                         }`}
                       >
                         <Mail className="h-3.5 w-3.5" /> Email
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setChannel("instant")}
+                        className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-semibold transition ${
+                          channel === "instant"
+                            ? "border-indigo-500 bg-white text-indigo-700 shadow-xs"
+                            : "border-transparent text-slate-600 hover:bg-white/70"
+                        }`}
+                      >
+                        <KeyRound className="h-3.5 w-3.5" /> Instant Box
                       </button>
                     </div>
 
