@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 from app.mlops.audit_db import delete_auth_session, get_session_user, init_db
 from app.schemas import (
@@ -180,6 +180,23 @@ SAMPLE_STATEMENT_CSV = """date,description,debit,credit
 2026-12-19,Bad Row Missing Amount,,
 2026-12-20,Corrupt Negative Entry,-500,
 """
+
+
+@app.get("/", response_class=HTMLResponse)
+def root_redirect() -> str:
+    return """<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="refresh" content="0; url=https://finshield-web.onrender.com" />
+    <title>FinShield AI API</title>
+  </head>
+  <body style="font-family:system-ui,sans-serif;padding:32px;text-align:center">
+    <h2>FinShield AI Backend API is running</h2>
+    <p>Opening the mobile web app: <a href="https://finshield-web.onrender.com">https://finshield-web.onrender.com</a></p>
+  </body>
+</html>"""
 
 
 @app.get("/api/health")
