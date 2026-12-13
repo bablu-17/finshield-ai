@@ -25,4 +25,4 @@ services:
         fromService:
           type: web
           name: finshield-api
-          property: hostport
+          property: host

@@ -5,8 +5,6 @@ COPY package.json package-lock.json* ./
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 COPY . .
-ARG BACKEND_INTERNAL_URL=http://127.0.0.1:8010
-ENV BACKEND_INTERNAL_URL=$BACKEND_INTERNAL_URL
 RUN npm run build
 
 FROM node:22-alpine AS runner
